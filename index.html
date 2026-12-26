@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroHaggle — Charcoal &amp; Gold Trip Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="chrome-glow glow-gold" aria-hidden="true"></div>
+  <div class="chrome-glow glow-silver" aria-hidden="true"></div>
+
+  <!-- Welcome Modal -->
+  <div id="welcome-modal" class="welcome-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <span class="eyebrow">ZEROHAGGLE · CHARCOAL &amp; GOLD EDITION</span>
+      <h2 id="welcome-title">Welcome to ZeroHaggle</h2>
+      <p>
+        Plan realistic outings from Islamabad, log multi-payer restaurant bills with discounts, tips, and snacks,
+        auto-calculate fuel average, and settle up in minimum transfers.
+      </p>
+      <ul class="welcome-points">
+        <li><strong>Student &amp; budget friendly:</strong> Includes low-cost ideas like hiking + HeatBox I-8.</li>
+        <li><strong>Editable stops:</strong> Tweak or delete any suggested restaurant after applying an idea.</li>
+        <li><strong>Zero preset crew:</strong> Add your own friends fresh for every trip.</li>
+      </ul>
+      <div class="welcome-actions">
+        <label class="check-row">
+          <input id="welcome-dont-show" type="checkbox" />
+          <span>Don't show again</span>
+        </label>
+        <button id="welcome-start-btn" class="btn-gold" type="button">Start Planning</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-shell">
+    <header class="app-header no-print">
+      <div class="brand-lockup">
+        <span class="brand-badge">ZEROHAGGLE · GOLD LEDGER</span>
+        <div>
+          <h1>ZeroHaggle</h1>
+          <p class="subtitle">Multi-payer ledger, auto fuel mileage, cash kitty, editable stops &amp; settlements.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="welcome-reopen-btn" class="btn-chrome" type="button">Welcome Guide</button>
+        <button id="new-trip-btn" class="btn-chrome" type="button">New Trip</button>
+        <button id="save-trip-btn" class="btn-gold" type="button">Save Trip</button>
+        <button id="print-btn" class="btn-chrome" type="button">Print Receipt</button>
+      </div>
+    </header>
+
+    <!-- Welcome Banner (Compact inline reminder after closing modal) -->
+    <div id="welcome-banner" class="welcome-banner no-print hidden">
+      <span><strong>Welcome to ZeroHaggle:</strong> Start by adding friends in Section 2, or pick a trip vibe below.</span>
+      <button id="dismiss-banner-btn" class="link-btn" type="button">Dismiss</button>
+    </div>
+
+    <!-- Next Trip Suggestions -->
+    <section class="card suggest-card no-print">
+      <div class="card-head">
+        <div>
+          <h2>Next Trip Suggestions (From Islamabad)</h2>
+          <p class="hint">Matched to trip style · click "Use Idea" to pre-fill, then edit any stop freely</p>
+        </div>
+        <div class="filter-row">
+          <select id="trip-vibe-filter" aria-label="Trip type filter">
+            <option value="all">All trip types</option>
+            <option value="student">Student / Low Budget</option>
+            <option value="reasonable">Reasonable Trip</option>
+            <option value="bachelor">Bachelor / Adventure</option>
+            <option value="family">Family Trip</option>
+            <option value="honeymoon">Honeymoon / Couples</option>
+          </select>
+        </div>
+      </div>
+      <div id="suggestions-grid" class="suggestions-grid"></div>
+    </section>
+
+    <div class="layout-grid">
+      <div class="stack no-print">
+        <!-- Section 1: Trip Details -->
+        <section class="card">
+          <div class="card-head">
+            <h2>1. Trip Details, Hotel &amp; Restaurants</h2>
+            <select id="trip-type-select" class="mini-select" aria-label="Trip category">
+              <option value="student">Student / Budget</option>
+              <option value="reasonable">Reasonable</option>
+              <option value="bachelor">Bachelor</option>
+              <option value="family">Family</option>
+              <option value="honeymoon">Honeymoon</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <label class="field">
+              <span>Trip Title</span>
+              <input id="trip-title" type="text" placeholder="e.g. Margalla &amp; I-8 Hangout" />
+            </label>
+            <label class="field">
+              <span>Destination</span>
+              <input id="trip-destination" type="text" placeholder="e.g. Trail 5 / Monal Viewpoint" />
+            </label>
+          </div>
+          <div class="row-3">
+            <label class="field">
+              <span>Hotel / Stay</span>
+              <input id="trip-hotel" type="text" placeholder="e.g. None (Day Trip)" />
+            </label>
+            <label class="field">
+              <span>Duration</span>
+              <input id="trip-duration" type="text" placeholder="e.g. 4 hours / 1 day" />
+            </label>
+            <label class="field">
+              <span>Currency</span>
+              <select id="currency-select">
+                <option value="PKR">PKR (Rs)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-head-row">
+              <h3>Restaurants &amp; Stops (Bill, Discount, Tip, Snacks)</h3>
+              <span class="hint" id="stop-edit-indicator">Adding new stop</span>
+            </div>
+            <form id="restaurant-form" class="stop-form">
+              <input id="restaurant-input" type="text" placeholder="e.g. HeatBox I-8" autocomplete="off" required />
+              <input id="stop-bill" type="number" min="0" step="1" placeholder="Bill" />
+              <input id="stop-discount" type="number" min="0" step="1" placeholder="Discount" />
+              <input id="stop-tip" type="number" min="0" step="1" placeholder="Tip" />
+              <input id="stop-snacks" type="number" min="0" step="1" placeholder="Snacks" />
+              <button id="stop-submit-btn" class="btn-chrome" type="submit">Add Stop</button>
+              <button id="stop-cancel-edit-btn" class="btn-ghost hidden" type="button">Cancel</button>
+            </form>
+
+            <div class="multi-payer-box">
+              <div class="multi-payer-head">
+                <span class="mini-label">Who paid for this stop? (select 1 or more; equal split if multiple)</span>
+                <div class="inline-mini-actions">
+                  <button id="draft-payers-all-btn" class="link-btn" type="button">All</button>
+                  <button id="draft-payers-clear-btn" class="link-btn" type="button">Clear</button>
+                </div>
+              </div>
+              <div id="stop-payers-draft" class="assign-wrap"></div>
+            </div>
+
+            <ul id="restaurant-list" class="compact-list"></ul>
+          </div>
+        </section>
+
+        <!-- Section 2: Crew & Kitty -->
+        <section class="card">
+          <div class="card-head">
+            <h2>2. Crew &amp; Pooled Cash Kitty</h2>
+          </div>
+          <form id="person-form" class="inline-form">
+            <input id="person-input" type="text" placeholder="Type a friend's name to add" autocomplete="off" required />
+            <button class="btn-chrome" type="submit">Add Friend</button>
+          </form>
+          <div id="people-chips" class="chips-wrap"></div>
+
+          <div class="sub-block">
+            <h3>Kitty Deposits (Shared Cash Pool)</h3>
+            <form id="kitty-form" class="kitty-form">
+              <select id="kitty-person"></select>
+              <input id="kitty-amount" type="number" min="0" step="1" placeholder="Deposit amount" />
+              <button class="btn-chrome" type="submit">Add Deposit</button>
+            </form>
+            <ul id="kitty-list" class="compact-list"></ul>
+          </div>
+        </section>
+
+        <!-- Section 3: Fuel -->
+        <section class="card">
+          <div class="card-head">
+            <h2>3. Fuel Average &amp; Cost Calculator</h2>
+            <select id="fuel-mode" class="mini-select">
+              <option value="odometer">Odometer + Liters (Auto Avg)</option>
+              <option value="distance">Distance + Average</option>
+            </select>
+          </div>
+
+          <div class="row-3" style="margin-bottom: 12px;">
+            <label class="field">
+              <span>Fuel Type</span>
+              <select id="fuel-grade">
+                <option value="normal">Normal (Petrol)</option>
+                <option value="high_octane">High Octane</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Rate / L (<span id="fuel-rate-tag">Preset</span>)</span>
+              <input id="fuel-price" type="number" min="0" step="1" placeholder="258" />
+            </label>
+            <div class="field justify-end">
+              <span>&nbsp;</span>
+              <button id="reset-fuel-rate-btn" class="btn-chrome" type="button">Use Preset Rate</button>
+            </div>
+          </div>
+
+          <div id="fuel-odo-inputs" class="row-3">
+            <label class="field">
+              <span>Odometer Start (km)</span>
+              <input id="odo-start" type="number" min="0" step="1" placeholder="e.g. 42100" />
+            </label>
+            <label class="field">
+              <span>Odometer End (km)</span>
+              <input id="odo-end" type="number" min="0" step="1" placeholder="e.g. 42145" />
+            </label>
+            <label class="field">
+              <span>Liters Refueled</span>
+              <input id="fuel-liters" type="number" min="0" step="1" placeholder="e.g. 3" />
+            </label>
+          </div>
+
+          <div id="fuel-distance-inputs" class="row-3 hidden">
+            <label class="field">
+              <span>Distance (km)</span>
+              <input id="fuel-km" type="number" min="0" step="1" placeholder="e.g. 35" />
+            </label>
+            <label class="field">
+              <span>Fuel Average (km/L)</span>
+              <input id="fuel-avg" type="number" min="1" step="1" placeholder="15" />
+            </label>
+            <label class="field">
+              <span>Liters (Auto)</span>
+              <input id="fuel-liters-readonly" type="number" readonly placeholder="0" />
+            </label>
+          </div>
+
+          <div class="fuel-meta-bar">
+            <div><span>Distance</span><strong id="fuel-dist-out">0 km</strong></div>
+            <div><span>Fuel Average</span><strong id="fuel-avg-out">0.0 km/L</strong></div>
+            <div><span>Fuel Cost</span><strong id="fuel-cost-out">Rs 0</strong></div>
+          </div>
+
+          <div class="row-2" style="margin-top: 12px;">
+            <label class="field">
+              <span>Who paid for fuel?</span>
+              <select id="fuel-payer"></select>
+            </label>
+            <div class="field justify-end">
+              <span>&nbsp;</span>
+              <button id="log-fuel-btn" class="btn-gold" type="button">Log Fuel as Expense</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Expenses -->
+        <section class="card">
+          <div class="card-head">
+            <h2>4. Expenses ("Who Paid Where")</h2>
+            <select id="expense-filter-cat" class="mini-select">
+              <option value="all">All categories</option>
+              <option value="Food">Food</option>
+              <option value="Fuel">Fuel</option>
+              <option value="Hotel">Hotel</option>
+              <option value="Tolls">Tolls</option>
+              <option value="Activities">Activities</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <form id="expense-form" class="expense-form">
+            <input id="exp-title" type="text" placeholder="What was it? (e.g. Parking)" required />
+            <select id="exp-category">
+              <option value="Food">Food</option>
+              <option value="Fuel">Fuel</option>
+              <option value="Hotel">Hotel</option>
+              <option value="Tolls">Tolls</option>
+              <option value="Activities">Activities</option>
+              <option value="Other">Other</option>
+            </select>
+            <input id="exp-amount" type="number" min="1" step="1" placeholder="Amount" required />
+            <select id="exp-payer"></select>
+            <button class="btn-chrome" type="submit">Add Expense</button>
+          </form>
+
+          <ul id="expenses-list" class="expenses-list"></ul>
+        </section>
+      </div>
+
+      <!-- Right Column: Receipt & History -->
+      <div class="stack">
+        <section class="card printable-receipt" id="receipt-card">
+          <div class="card-head">
+            <div>
+              <h2>ZeroHaggle Receipt</h2>
+              <p class="receipt-sub" id="receipt-meta"></p>
+            </div>
+            <div class="summary-controls no-print">
+              <select id="round-mode" class="mini-select" title="Settlement rounding">
+                <option value="exact">Exact</option>
+                <option value="10">Round to 10</option>
+                <option value="50">Round to 50</option>
+              </select>
+              <button id="copy-wa-btn" class="link-btn" type="button">Copy WhatsApp</button>
+            </div>
+          </div>
+
+          <div class="totals-grid">
+            <div><span>Total Spent</span><strong id="total-spent-val">Rs 0</strong></div>
+            <div><span>Fuel Cost</span><strong id="summary-fuel-val">Rs 0</strong></div>
+            <div><span>Kitty Pool</span><strong id="kitty-total-val">Rs 0</strong></div>
+            <div><span>Kitty Left / Short</span><strong id="kitty-balance-val">Rs 0</strong></div>
+            <div class="grand"><span>Per Person (Avg)</span><strong id="per-person-val">Rs 0</strong></div>
+          </div>
+
+          <h3 class="subhead">Category Breakdown</h3>
+          <div id="category-bars" class="category-bars"></div>
+
+          <h3 class="subhead">Places &amp; Stops</h3>
+          <div id="places-summary" class="places-summary"></div>
+
+          <h3 class="subhead">Per-Person Breakdown (Paid vs Fair Share)</h3>
+          <ul id="people-breakdown-list" class="breakdown-list"></ul>
+
+          <h3 class="subhead">Who Owes Whom (Minimum Transfers)</h3>
+          <ul id="settlement-list" class="settlement-list"></ul>
+        </section>
+
+        <section class="card no-print">
+          <div class="card-head">
+            <h2>Saved Trips</h2>
+            <button id="clear-history-btn" class="link-btn danger-text" type="button">Clear all</button>
+          </div>
+          <ul id="history-list" class="history-list"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
